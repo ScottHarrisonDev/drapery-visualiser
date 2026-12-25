@@ -10,7 +10,7 @@ import {
   wallLength,
   type WindowPatch,
 } from '../domain/windows'
-import { useResolved, useStore } from '../store'
+import { getResolved, useResolved, useStore } from '../store'
 
 type Grip = 'move' | 'nw' | 'ne' | 'sw' | 'se'
 
@@ -43,8 +43,12 @@ export function WallDiagram() {
   const point = (e: PointerEvent) =>
     new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.current!.getScreenCTM()!.inverse())
 
-  const begin = (e: PointerEvent, from: Window, grip: Grip) => {
+  const begin = (e: PointerEvent, id: string, grip: Grip) => {
     e.stopPropagation()
+    // Finish any half-typed measurement first, while its own window is still selected.
+    if (document.activeElement instanceof HTMLInputElement) document.activeElement.blur()
+    const from = getResolved().windows.find((w) => w.id === id)
+    if (!from) return
     e.currentTarget.setPointerCapture(e.pointerId)
     selectWindow(from.id)
     drag.current = { grip, start: point(e), from }
@@ -137,7 +141,7 @@ export function WallDiagram() {
               role="button"
               aria-pressed={selected}
               aria-label={`${windowName(w, windows)}, ${formatLength(w.width, unit)} by ${formatLength(w.height, unit)}`}
-              onPointerDown={(e) => begin(e, w, 'move')}
+              onPointerDown={(e) => begin(e, w.id, 'move')}
               onFocus={() => selectWindow(w.id)}
               onKeyDown={(e) => nudge(e, w)}
             >
@@ -177,7 +181,7 @@ export function WallDiagram() {
                   const hx = grip.endsWith('w') ? w.x : w.x + w.width
                   const hy = grip.startsWith('n') ? y(w.sill + w.height) : y(w.sill)
                   return (
-                    <g key={grip} className={`grip ${grip}`} onPointerDown={(e) => begin(e, w, grip)}>
+                    <g key={grip} className={`grip ${grip}`} onPointerDown={(e) => begin(e, w.id, grip)}>
                       <circle className="target" cx={hx} cy={hy} r={16 * px} />
                       <circle cx={hx} cy={hy} r={5.5 * px} />
                     </g>

@@ -1,4 +1,4 @@
-import { WALL_NAMES, WALLS, type WindowStyle } from '../domain/types'
+import { WALL_NAMES, WALLS, type Mm, type WindowStyle } from '../domain/types'
 import {
   MAX_WINDOWS_PER_WALL,
   MIN_WINDOW_HEIGHT,
@@ -25,6 +25,11 @@ export function WindowStep() {
   const [lo, hi] = selected ? windowBounds(room, windows, selected) : [0, 0]
   const maxTop = room.height - TOP_MARGIN
 
+  /** Lowers the sill when a taller window would not otherwise fit, as widening one slides it along the wall. */
+  const setHeight = (height: Mm) => {
+    if (selected) editWindow(selected.id, { height, sill: Math.min(selected.sill, maxTop - height) })
+  }
+
   return (
     <>
       <Section title="Wall">
@@ -43,6 +48,12 @@ export function WindowStep() {
           onChange={selectWall}
         />
         <WallDiagram />
+        {selected && (
+          <div key={selected.id} className="size" role="group" aria-label={`Size of ${windowName(selected, windows)}`}>
+            <LengthField label="Width" value={selected.width} min={MIN_WINDOW_WIDTH} max={hi - lo} onChange={(width) => editWindow(selected.id, { width })} />
+            <LengthField label="Height" value={selected.height} min={MIN_WINDOW_HEIGHT} max={maxTop} onChange={setHeight} />
+          </div>
+        )}
         <div className="add">
           <span id="add-label">Add a window</span>
           <div role="group" aria-labelledby="add-label">
@@ -63,6 +74,7 @@ export function WindowStep() {
 
       {selected && (
         <Section
+          key={selected.id}
           title={windowName(selected, windows)}
           aside={
             <button type="button" className="text danger" onClick={() => removeWindow(selected.id)}>
@@ -71,8 +83,6 @@ export function WindowStep() {
           }
         >
           <Choice label="Style" value={selected.style} options={STYLES} onChange={(style) => editWindow(selected.id, { style })} />
-          <LengthField label="Width" value={selected.width} min={MIN_WINDOW_WIDTH} max={hi - lo} onChange={(width) => editWindow(selected.id, { width })} />
-          <LengthField label="Height" value={selected.height} min={MIN_WINDOW_HEIGHT} max={maxTop - selected.sill} onChange={(height) => editWindow(selected.id, { height })} />
           <LengthField label="Sill height" value={selected.sill} min={0} max={maxTop - selected.height} onChange={(sill) => editWindow(selected.id, { sill })} />
           <LengthField label="Distance from left corner" value={selected.x} min={lo} max={hi - selected.width} onChange={(x) => editWindow(selected.id, { x })} />
         </Section>
