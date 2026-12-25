@@ -233,6 +233,9 @@ function resolved(s: Design): ResolvedDesign {
 /** The design with every placement rule applied: what is drawn and what the controls show. */
 export const useResolved = () => useStore(resolved)
 
+/** The same, read on the spot: for event handlers that may run before the next render. */
+export const getResolved = () => resolved(useStore.getState())
+
 export const useSelectedCurtain = (): ResolvedCurtain | undefined => {
   const windowId = useStore((s) => s.windowId)
   return useResolved().curtains.find((r) => windowId && r.curtain.windowIds.includes(windowId))

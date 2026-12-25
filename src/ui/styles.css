@@ -88,11 +88,13 @@ nav button[aria-current] span { background: var(--ink); color: #fff; }
 .field label, .choice legend { font-size: 14px; color: var(--ink-soft); }
 .choice legend { padding: 0; margin-bottom: 7px; }
 .choice legend b { color: var(--ink); font-weight: 560; margin-left: 4px; }
-.length { width: 104px; height: 34px; padding: 0 10px; text-align: right; font-weight: 560; font-variant-numeric: tabular-nums; border: 1px solid transparent; border-radius: 8px; background: var(--wash); }
-.length:hover { border-color: #c9ced1; }
-.length:focus { outline: 2px solid var(--chalk); outline-offset: -1px; background: var(--surface); }
+.length { width: 104px; height: 34px; padding: 0 10px; text-align: right; font-weight: 560; font-variant-numeric: tabular-nums; border: 1px solid #c9ced1; border-radius: 8px; background: var(--surface); }
+.length:hover { border-color: var(--ink); }
+.length:focus { outline: 2px solid var(--chalk); outline-offset: -1px; }
 .length[aria-invalid='true'] { border-color: var(--problem); }
 .field input[type='range'] { grid-column: 1 / -1; }
+.size { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 20px; }
+.size .length { width: 92px; }
 .hint { grid-column: 1 / -1; font-size: 13.5px; color: var(--caution); }
 .hint.error { color: var(--problem); }
 
